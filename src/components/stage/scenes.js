@@ -151,7 +151,7 @@ function tpcloud(root, lang) {
     line(g, 'M95 -40 H250 M0 10 V70')
     line(g, 'M-345 70 H345 M-345 70 V105 M-115 70 V105 M115 70 V105 M345 70 V105 M0 70 V220 M-230 180 V220 M230 180 V220 M-230 200 H230')
     box(g, -230, -405, 180, 110); line(g, 'M-320 -372 H-140', 'st'); label(g, -230, -482, 'Browser')
-    box(g, 230, -405, 74, 120, 'st', 16); label(g, 230, -487, 'TPApp')
+    box(g, 230, -405, 74, 120, 'st', 16); label(g, 230, -487, 'App')
     el('circle', { cx: 0, cy: -260, r: 44, class: 'st ns' }, g); el('ellipse', { cx: 0, cy: -260, rx: 18, ry: 44, class: 'st st-dim ns' }, g)
     label(g, -62, -205, 'Internet', 'end')
     label(g, 22, -150, 'Cloudflare Tunnel', 'start', 22)
@@ -172,7 +172,7 @@ function tpcloud(root, lang) {
 
   // Browser and native app, one auth service.
   box(ways, -280, -250, 360, 170); label(ways, -280, -285, 'Browser', 'hi', 32); label(ways, -280, -225, 'passkey', 'sig', 30)
-  box(ways, 280, -250, 360, 170); label(ways, 280, -285, 'TPApp', 'hi', 32); label(ways, 280, -225, es ? 'contraseña + TOTP' : 'password + TOTP', 'sig', 30)
+  box(ways, 280, -250, 360, 170); label(ways, 280, -285, 'App', 'hi', 32); label(ways, 280, -225, es ? 'contraseña + TOTP' : 'password + TOTP', 'sig', 30)
   line(ways, 'M-280 -165 V-60 Q-280 -10 -230 -10 H-90 M280 -165 V-60 Q280 -10 230 -10 H90')
   box(ways, 0, -10, 180, 110, 'st thick', 14); label(ways, 0, -10, 'auth', 'hi', 34)
   const wA = el('circle', { r: 11, class: 'pulse' }, ways), wB = el('circle', { r: 11, class: 'pulse' }, ways)

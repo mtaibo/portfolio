@@ -33,7 +33,7 @@ export function startJourney(container, text) {
     line(g, 'M0 10 V70')
     line(g, 'M-345 70 H345 M-345 70 V105 M-115 70 V105 M115 70 V105 M345 70 V105 M0 70 V220 M-230 180 V220 M230 180 V220 M-230 200 H230')
     box(g, -230, -405, 180, 110); line(g, 'M-320 -372 H-140', 'st'); el('text', { x: -230, y: -482, class: 'lab' }, g, 'Browser')
-    box(g, 230, -405, 74, 120, 'st', 16); el('text', { x: 230, y: -487, class: 'lab' }, g, 'TPApp')
+    box(g, 230, -405, 74, 120, 'st', 16); el('text', { x: 230, y: -487, class: 'lab' }, g, 'App')
     el('circle', { cx: 0, cy: -260, r: 44, class: 'st ns' }, g); el('ellipse', { cx: 0, cy: -260, rx: 18, ry: 44, class: 'st st-dim ns' }, g)
     el('text', { x: -62, y: -205, class: 'lab', style: 'text-anchor:end' }, g, 'Internet')
     el('text', { x: 22, y: -150, class: 'lab', style: 'text-anchor:start;font-size:22px' }, g, 'Cloudflare Tunnel')

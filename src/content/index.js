@@ -28,11 +28,11 @@ export const content = {
         {
           id: 'tpcloud',
           name: 'TPCloud',
-          description: "A self-hosted personal cloud on a Raspberry Pi 5. Single sign-on for every service on migueltaibo.com, file storage, photo backup and a native app for iPhone and Mac.",
+          description: "A personal cloud anyone can install from one file; mine runs on a Raspberry Pi 5. Single sign-on, file storage, photo backup and native apps for iPhone, Mac and Linux.",
           tech: ['FastAPI', 'Vue', 'SwiftUI', 'Rust', 'Caddy', 'Cloudflare'],
           route: '/tpcloud',
-          tagline: "A personal cloud on a Raspberry Pi 5. Single sign-on, files, photo backup and a native app.",
-          facts: ["Raspberry Pi 5", "Passkeys and 2FA", "iOS and macOS app", "No open ports"],
+          tagline: "Your own cloud in one file. Single sign-on, files, photo backup and native apps.",
+          facts: ["One file, no Docker", "Passkeys and 2FA", "iPhone, Mac and Linux apps", "No open ports"],
         },
         {
           id: 'tphome',
@@ -119,7 +119,7 @@ export const content = {
         {
           era: 'Age 19',
           title: 'TPCloud',
-          body: "In the summer of 2026 I started TPCloud. It began as a single login for my services and now includes file storage, iPhone photo backup and a native SwiftUI app, all in one repository. It's still a work in progress.",
+          body: "In the summer of 2026 I started TPCloud. It began as a single login for my services and now includes files, iPhone photo backup and native apps, and anyone can install it on their own machine from one file. It's still a work in progress.",
         },
       ],
     },
@@ -135,14 +135,14 @@ export const content = {
       projects: {
         tpcloud: {
           name: 'TPCloud',
-          description: "A self-hosted personal cloud on a Raspberry Pi 5. Single sign-on for every service on migueltaibo.com, file storage, photo backup and a native app for iPhone and Mac.",
+          description: "A personal cloud anyone can install from one file; mine runs on a Raspberry Pi 5. Single sign-on, file storage, photo backup and native apps for iPhone, Mac and Linux.",
           tech: ['FastAPI', 'Vue', 'SwiftUI', 'Rust', 'Caddy', 'Cloudflare'],
           github: 'https://github.com/mtaibo/tpcloud',
-          overview: "Every service on my server had its own login, its own port and its own way in from outside. TPCloud brings them together. A gateway, reachable only through a Cloudflare Tunnel, checks every request against an auth service shared by every service, each on its own path. Each service is an independent module that plugs into that core. The system replaces Google Drive, iCloud Photos and a handful of standalone apps.",
+          overview: "Every service on my server had its own login, its own port and its own way in from outside. TPCloud brings them together, and anyone can install it from one file. A gateway checks every request against one shared auth service, each module on its own path, and answers at home, on Tailscale and at your own domain at once. It replaces Google Drive, iCloud Photos and a handful of standalone apps.",
           modules: [
             {
               name: 'Core: gateway & auth',
-              description: "Caddy routes each path to its service and checks every request against the auth service. Passkeys on the web, password and TOTP in the native app. Sessions can be reviewed and revoked from any device.",
+              description: "Caddy routes each path to its service and checks every request against the auth service. Passkeys on the web, password and TOTP in the apps. Sessions can be reviewed and revoked from any device.",
               github: 'https://github.com/mtaibo/tpcloud',
             },
             {
@@ -151,20 +151,20 @@ export const content = {
               github: 'https://github.com/mtaibo/tpcloud/tree/main/services/store',
             },
             {
-              name: 'TPApp',
-              description: "A native SwiftUI app for iPhone and Mac that replaces the web interfaces: files, a gallery with background photo backup, home control on the live floor plan, and account settings.",
+              name: 'Apps',
+              description: "Native apps for iPhone and Mac (SwiftUI) and Linux (Rust), plus the tpcloud command: files, a gallery with background photo backup, the house on its floor plan and the account. They find the server on the Wi-Fi by themselves.",
               github: 'https://github.com/mtaibo/tpcloud/tree/main/apple',
             },
           ],
           features: [
             "Single sign-on across every service, with passkeys or password and TOTP",
-            "No open ports: access only through a Cloudflare Tunnel",
+            "At home, through Tailscale or at your own domain, with no open ports",
             "Resumable chunked uploads and password-protected share links",
             "Background iPhone photo backup, deduplicated and organised by date",
-            "Native iOS and macOS app with Liquid Glass",
-            "One repository for the services, the web apps and the native app, installed on a server from a single file",
+            "Native apps for iOS, macOS and Linux, and a tpcloud command to run it",
+            "Installed from a single file and set up from the terminal, a browser or your phone",
           ],
-          architecture: "Everything runs on a Raspberry Pi 5 from one file: a static binary that carries every service and runs them under systemd, with no Docker. A Caddy gateway behind cloudflared routes each path to its service and asks the FastAPI auth service whether the session cookie is valid. The gateway, auth, TPStore, every web app and TPApp live in one repository; TPHome keeps its own, and its API ships inside the same file.",
+          architecture: "Everything ships in one file: a static Rust binary that runs every service under systemd, with no Docker. On my Raspberry Pi 5, a Caddy gateway behind cloudflared routes each path to its service and asks the FastAPI auth service whether the session is valid. At home the apps go straight to tpcloud.local, ten times faster than through the internet. TPHome keeps its own repository; its API ships in the same file.",
           challenges: "The first challenge was designing an auth flow that works in both the browser and a native app. The second was keeping the modules independent while sharing a single login. The third was making photo backup survive iOS suspending the app. With everything exposed to the internet, security shaped every design decision.",
         },
         tphome: {
@@ -179,7 +179,7 @@ export const content = {
             "Time-based position tracking: the first press stops the blind at 20%",
             'Automatic discovery and provisioning of new devices',
             "Interactive SVG floor plan with updates over WebSocket",
-            "Built into TPApp as its Home tab",
+            "Built into the TPCloud app as its Home tab",
           ],
           architecture: "The switches connect over WiFi to a Mosquitto broker on the Raspberry Pi. The FastAPI backend translates REST commands into MQTT, parses each device's 2-byte state, stores it in SQLite and pushes events to the frontend over WebSocket. Access from outside the house goes through the TPCloud gateway, behind the same login as every other service.",
           challenges: "The chips have 80 KB of RAM. The firmware avoids dynamic memory and blocking code entirely, and tracks the blind's position from time alone, since there's no sensor. The hardest part was making it reliable through WiFi drops and reconnections. Support for BK7231N chips is in progress.",
@@ -250,11 +250,11 @@ export const content = {
         {
           id: 'tpcloud',
           name: 'TPCloud',
-          description: "Nube personal autoalojada en una Raspberry Pi 5. Un único inicio de sesión para todos los servicios de migueltaibo.com, almacenamiento de archivos, copia de fotos y app nativa para iPhone y Mac.",
+          description: "Nube personal que cualquiera puede instalar desde un solo archivo; la mía corre en una Raspberry Pi 5. Un único inicio de sesión, almacenamiento de archivos, copia de fotos y apps nativas para iPhone, Mac y Linux.",
           tech: ['FastAPI', 'Vue', 'SwiftUI', 'Rust', 'Caddy', 'Cloudflare'],
           route: '/tpcloud',
-          tagline: "Nube personal en una Raspberry Pi 5. Login único, archivos, copia de fotos y app nativa.",
-          facts: ["Raspberry Pi 5", "Passkeys y 2FA", "App para iOS y macOS", "Sin puertos abiertos"],
+          tagline: "Tu propia nube en un solo archivo. Login único, archivos, copia de fotos y apps nativas.",
+          facts: ["Un archivo, sin Docker", "Passkeys y 2FA", "Apps para iPhone, Mac y Linux", "Sin puertos abiertos"],
         },
         {
           id: 'tphome',
@@ -341,7 +341,7 @@ export const content = {
         {
           era: '19 años',
           title: 'TPCloud',
-          body: "En el verano de 2026 empecé TPCloud. Nació como un login único para mis servicios y hoy incluye almacenamiento de archivos, copia de fotos del iPhone y una app nativa en SwiftUI, todo en un solo repositorio. Sigue en desarrollo.",
+          body: "En el verano de 2026 empecé TPCloud. Nació como un login único para mis servicios y hoy incluye archivos, copia de fotos del iPhone y apps nativas, y cualquiera puede instalarlo en su propia máquina desde un solo archivo. Sigue en desarrollo.",
         },
       ],
     },
@@ -357,14 +357,14 @@ export const content = {
       projects: {
         tpcloud: {
           name: 'TPCloud',
-          description: "Nube personal autoalojada en una Raspberry Pi 5. Un único inicio de sesión para todos los servicios de migueltaibo.com, almacenamiento de archivos, copia de fotos y app nativa para iPhone y Mac.",
+          description: "Nube personal que cualquiera puede instalar desde un solo archivo; la mía corre en una Raspberry Pi 5. Un único inicio de sesión, almacenamiento de archivos, copia de fotos y apps nativas para iPhone, Mac y Linux.",
           tech: ['FastAPI', 'Vue', 'SwiftUI', 'Rust', 'Caddy', 'Cloudflare'],
           github: 'https://github.com/mtaibo/tpcloud',
-          overview: "Cada servicio de mi servidor tenía su propio login, su propio puerto y su propia forma de acceso externo. TPCloud los unifica. Un gateway, accesible solo a través de un túnel de Cloudflare, valida cada petición contra un servicio de autenticación común a todos los servicios, cada uno en su propia ruta. Cada servicio es un módulo independiente que se conecta a ese núcleo. El sistema sustituye a Google Drive, iCloud Fotos y varias apps sueltas.",
+          overview: "Cada servicio de mi servidor tenía su propio login, su propio puerto y su propia forma de acceso externo. TPCloud los unifica, y cualquiera puede instalarlo desde un solo archivo. Un gateway valida cada petición contra un servicio de autenticación común, con cada módulo en su propia ruta, y responde a la vez en casa, por Tailscale y en tu propio dominio. Sustituye a Google Drive, iCloud Fotos y varias apps sueltas.",
           modules: [
             {
               name: 'Núcleo: gateway y autenticación',
-              description: "Caddy enruta cada ruta a su servicio y valida cada petición contra el servicio de autenticación. Passkeys en la web, contraseña y TOTP en la app nativa. Las sesiones se pueden consultar y revocar desde cualquier dispositivo.",
+              description: "Caddy enruta cada ruta a su servicio y valida cada petición contra el servicio de autenticación. Passkeys en la web, contraseña y TOTP en las apps. Las sesiones se pueden consultar y revocar desde cualquier dispositivo.",
               github: 'https://github.com/mtaibo/tpcloud',
             },
             {
@@ -373,20 +373,20 @@ export const content = {
               github: 'https://github.com/mtaibo/tpcloud/tree/main/services/store',
             },
             {
-              name: 'TPApp',
-              description: "App nativa en SwiftUI para iPhone y Mac que sustituye a las interfaces web: archivos, galería con copia de fotos en segundo plano, control de la casa sobre el plano en tiempo real y ajustes de la cuenta.",
+              name: 'Apps',
+              description: "Apps nativas para iPhone y Mac (SwiftUI) y Linux (Rust), y el comando tpcloud: archivos, galería con copia de fotos en segundo plano, la casa sobre su plano y la cuenta. Encuentran el servidor en la Wi-Fi por sí solas.",
               github: 'https://github.com/mtaibo/tpcloud/tree/main/apple',
             },
           ],
           features: [
             "Inicio de sesión único en todos los servicios, con passkeys o contraseña y TOTP",
-            "Ningún puerto abierto: acceso exclusivo por túnel de Cloudflare",
+            "En casa, por Tailscale o en tu propio dominio, sin abrir ningún puerto",
             "Subidas por partes reanudables y enlaces protegidos con contraseña",
             "Copia de fotos del iPhone en segundo plano, sin duplicados y organizada por fecha",
-            "App nativa para iOS y macOS con Liquid Glass",
-            "Un solo repositorio para los servicios, las webs y la app nativa, instalado en un servidor desde un solo archivo",
+            "Apps nativas para iOS, macOS y Linux, y un comando tpcloud para administrarlo",
+            "Se instala desde un solo archivo y se configura desde la terminal, el navegador o el móvil",
           ],
-          architecture: "Todo corre en una Raspberry Pi 5 desde un solo archivo: un binario estático que lleva todos los servicios y los ejecuta bajo systemd, sin Docker. Un gateway Caddy detrás de cloudflared enruta cada ruta a su servicio y consulta al servicio de autenticación en FastAPI si la cookie de sesión es válida. El gateway, la autenticación, TPStore, las webs y TPApp viven en un solo repositorio; TPHome mantiene el suyo y su API viaja en el mismo archivo.",
+          architecture: "Todo va en un solo archivo: un binario estático en Rust que ejecuta todos los servicios bajo systemd, sin Docker. En mi Raspberry Pi 5, un gateway Caddy detrás de cloudflared enruta cada ruta a su servicio y pregunta al servicio de autenticación en FastAPI si la sesión es válida. En casa, las apps van directas a tpcloud.local, diez veces más rápido que por internet. TPHome mantiene su repositorio y su API viaja en el mismo archivo.",
           challenges: "El primer reto fue diseñar un flujo de autenticación válido tanto para el navegador como para una app nativa. El segundo, mantener los módulos independientes compartiendo un solo login. El tercero, que la copia de fotos sobreviva a la suspensión de la app por parte de iOS. Al estar expuesto a internet, la seguridad condicionó cada decisión de diseño.",
         },
         tphome: {
@@ -401,7 +401,7 @@ export const content = {
             "Posición calculada por tiempo: la primera pulsación para la persiana al 20%",
             'Descubrimiento y alta automática de dispositivos nuevos',
             "Plano SVG interactivo con actualizaciones por WebSocket",
-            "Integrado como la pestaña Home de TPApp",
+            "Integrado como la pestaña Home de la app de TPCloud",
           ],
           architecture: "Los interruptores se conectan por WiFi a un broker Mosquitto en la Raspberry Pi. El backend en FastAPI traduce los comandos REST a MQTT, interpreta el estado de 2 bytes de cada dispositivo, lo guarda en SQLite y emite eventos al frontend por WebSocket. El acceso desde fuera de casa pasa por el gateway de TPCloud, con el mismo login que el resto de servicios.",
           challenges: "Los chips tienen 80 KB de RAM. El firmware evita por completo la memoria dinámica y el código bloqueante, y calcula la posición de la persiana solo por tiempo, porque no hay sensor. La parte más costosa fue hacerlo fiable ante cortes y reconexiones de WiFi. El soporte para chips BK7231N está en desarrollo.",

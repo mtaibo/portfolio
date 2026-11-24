@@ -126,7 +126,7 @@ function cloud() {
     blocks,
     draw(g) {
       el('path', { d: 'M-230 -350 V-300 Q-230 -260 -190 -260 H-44 M230 -345 V-300 Q230 -260 190 -260 H44 M0 -216 V-90 M95 -40 H250 M0 10 V70 M-345 70 H345 M-345 70 V102 M-115 70 V102 M115 70 V102 M345 70 V102 M0 70 V222 M-230 178 V200 M230 178 V200 M-230 200 H230 M-230 200 V222 M230 200 V222', class: 'sb-wire' }, g)
-      ;[['Browser', -230, -482], ['TPApp', 230, -487], ['gateway', 0, -40], ['auth', 325, -40]].forEach(([t, x, y]) => el('text', { x, y, class: 'sb-t mid' }, g, t))
+      ;[['Browser', -230, -482], ['App', 230, -487], ['gateway', 0, -40], ['auth', 325, -40]].forEach(([t, x, y]) => el('text', { x, y, class: 'sb-t mid' }, g, t))
       mods.forEach(([m, x, y]) => el('text', { x, y, class: `sb-t mid${m === 'tphome' ? ' sig' : ''}` }, g, m))
     },
   }

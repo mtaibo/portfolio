@@ -48,13 +48,13 @@ TPCloud
 
 **`projects.items[0].tagline`**
 
-A personal cloud on a Raspberry Pi 5. Single sign-on, files, photo backup and a native app.
+Your own cloud in one file. Single sign-on, files, photo backup and native apps.
 
 **`projects.items[0].facts`**
 
-- Raspberry Pi 5
+- One file, no Docker
 - Passkeys and 2FA
-- iOS and macOS app
+- iPhone, Mac and Linux apps
 - No open ports
 
 ### TPHome
@@ -197,11 +197,11 @@ TPCloud
 
 **`projectDetail.projects.tpcloud.description`**
 
-A self-hosted personal cloud on a Raspberry Pi 5. Single sign-on for every service on migueltaibo.com, file storage, photo backup and a native app for iPhone and Mac.
+A personal cloud anyone can install from one file; mine runs on a Raspberry Pi 5. Single sign-on, file storage, photo backup and native apps for iPhone, Mac and Linux.
 
 **`projectDetail.projects.tpcloud.overview`**
 
-Every service on my server had its own login, its own port and its own way in from outside. TPCloud brings them together. A gateway, reachable only through a Cloudflare Tunnel, checks every request against an auth service shared by every service, each on its own path. Each service is an independent module that plugs into that core. The system replaces Google Drive, iCloud Photos and a handful of standalone apps.
+Every service on my server had its own login, its own port and its own way in from outside. TPCloud brings them together, and anyone can install it from one file. A gateway checks every request against one shared auth service, each module on its own path, and answers at home, on Tailscale and at your own domain at once. It replaces Google Drive, iCloud Photos and a handful of standalone apps.
 
 **`projectDetail.projects.tpcloud.modules[0].name`**
 
@@ -209,7 +209,7 @@ Core: gateway & auth
 
 **`projectDetail.projects.tpcloud.modules[0].description`**
 
-Caddy routes each path to its service and checks every request against the auth service. Passkeys on the web, password and TOTP in the native app. Sessions can be reviewed and revoked from any device.
+Caddy routes each path to its service and checks every request against the auth service. Passkeys on the web, password and TOTP in the apps. Sessions can be reviewed and revoked from any device.
 
 **`projectDetail.projects.tpcloud.modules[1].name`**
 
@@ -221,24 +221,24 @@ File and photo storage. Resumable chunked uploads, thumbnails, ZIP support and p
 
 **`projectDetail.projects.tpcloud.modules[2].name`**
 
-TPApp
+Apps
 
 **`projectDetail.projects.tpcloud.modules[2].description`**
 
-A native SwiftUI app for iPhone and Mac that replaces the web interfaces: files, a gallery with background photo backup, home control on the live floor plan, and account settings.
+Native apps for iPhone and Mac (SwiftUI) and Linux (Rust), plus the tpcloud command: files, a gallery with background photo backup, the house on its floor plan and the account. They find the server on the Wi-Fi by themselves.
 
 **`projectDetail.projects.tpcloud.features`**
 
 - Single sign-on across every service, with passkeys or password and TOTP
-- No open ports: access only through a Cloudflare Tunnel
+- At home, through Tailscale or at your own domain, with no open ports
 - Resumable chunked uploads and password-protected share links
 - Background iPhone photo backup, deduplicated and organised by date
-- Native iOS and macOS app with Liquid Glass
-- One repository for the services, the web apps and the native app, set up by one installer
+- Native apps for iOS, macOS and Linux, and a tpcloud command to run it
+- Installed from a single file and set up from the terminal, a browser or your phone
 
 **`projectDetail.projects.tpcloud.architecture`**
 
-Everything runs on a Raspberry Pi 5 with Docker Compose. A Caddy gateway behind cloudflared routes each path to its container on a shared Docker network. Before letting a request through, it asks the FastAPI auth service whether the session cookie is valid. The gateway, auth, TPStore, every web app and TPApp live in one repository; TPHome keeps its own and joins that network as a module. TPApp talks to every API directly.
+Everything ships in one file: a static Rust binary that runs every service under systemd, with no Docker. On my Raspberry Pi 5, a Caddy gateway behind cloudflared routes each path to its service and asks the FastAPI auth service whether the session is valid. At home the apps go straight to tpcloud.local, ten times faster than through the internet. TPHome keeps its own repository; its API ships in the same file.
 
 **`projectDetail.projects.tpcloud.challenges`**
 
@@ -265,7 +265,7 @@ Every device in the house needed its own app and its own cloud, with no way to c
 - Time-based position tracking: the first press stops the blind at 20%
 - Automatic discovery and provisioning of new devices
 - Interactive SVG floor plan with updates over WebSocket
-- Built into TPApp as its Home tab
+- Built into the TPCloud app as its Home tab
 
 **`projectDetail.projects.tphome.architecture`**
 
@@ -462,7 +462,7 @@ TPCloud
 
 **`story.entries[7].body`**
 
-In the summer of 2026 I started TPCloud. It began as a single login for my services and now includes file storage, iPhone photo backup and a native SwiftUI app, all in one repository. It's still a work in progress.
+In the summer of 2026 I started TPCloud. It began as a single login for my services and now includes files, iPhone photo backup and native apps, and anyone can install it on their own machine from one file. It's still a work in progress.
 
 ## Fixed text
 
