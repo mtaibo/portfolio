@@ -271,7 +271,7 @@
                 <li><a :href="links.mailto"><span>{{ l.email }}</span><span>{{ links.email }}</span></a></li>
                 <li><a :href="links.github" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span>github.com/mtaibo</span></a></li>
                 <li><a :href="links.linkedin" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span>in/migueltaibo</span></a></li>
-                <li><a :href="links.cv"><span>{{ c.nav.cv }}</span><span>{{ lang === 'es' ? 'Pedir por correo' : 'Ask by email' }}</span></a></li>
+                <li><a :href="links.cv"><span>{{ c.nav.cv }}</span><span>PDF</span></a></li>
               </ul>
             </div>
           </div>

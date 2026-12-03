@@ -1,43 +1,28 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
-import ProjectDetail from '../views/ProjectDetail.vue'
-import StoryView from '../views/StoryView.vue'
+import Home from '../concepts/editorial/EditorialConcept.vue'
 
 const routes = [
   {
     path: '/',
     name: 'home',
-    component: Home
+    component: Home,
+    meta: { concept: true }
   },
   {
     path: '/story',
     name: 'story',
-    component: StoryView
+    component: () => import('../concepts/editorial/EditorialStory.vue'),
+    meta: { concept: true }
   },
   {
-    path: '/tpcloud',
-    name: 'tpcloud',
-    component: ProjectDetail,
-    props: { projectId: 'tpcloud' }
+    path: '/:projectId(grade|tpcloud|tphome|hackudc26|dotfiles)',
+    name: 'project',
+    component: () => import('../concepts/editorial/EditorialCase.vue'),
+    props: true,
+    meta: { concept: true }
   },
-  {
-    path: '/tphome',
-    name: 'tphome',
-    component: ProjectDetail,
-    props: { projectId: 'tphome' }
-  },
-  {
-    path: '/hackudc26',
-    name: 'hackudc26',
-    component: ProjectDetail,
-    props: { projectId: 'hackudc26' }
-  },
-  {
-    path: '/dotfiles',
-    name: 'dotfiles',
-    component: ProjectDetail,
-    props: { projectId: 'dotfiles' }
-  }
+  // Any other address goes home instead of a blank page.
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 const router = createRouter({
@@ -47,13 +32,16 @@ const router = createRouter({
     if (savedPosition) {
       return savedPosition
     }
-    // Coming back from a project lands on that project, along the home page's one long take.
-    const level = history.state?.journeyLevel
-    const track = document.querySelector('.journey .track')
-    if (to.name === 'home' && level !== undefined && track) {
-      return { top: ((track.offsetHeight - innerHeight) * level) / 7 }
+    if (to.hash) {
+      // Land below the sticky header (the router ignores scroll-margin in WebKit).
+      const root = document.querySelector('.cx-root')
+      const header = root ? parseInt(getComputedStyle(root).getPropertyValue('--cx-header')) || 0 : 0
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const smooth = to.path === from.path && !reduced
+      return { el: to.hash, top: header, behavior: smooth ? 'smooth' : 'auto' }
     }
-    return { top: 0 }
+    // A new page starts at its top at once, not with the smooth scroll used for anchors.
+    return { top: 0, behavior: 'instant' }
   }
 })
 

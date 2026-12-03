@@ -1,7 +1,7 @@
-// Three design concepts for the redesign (Dec 2026), kept for reference and not routed: nothing imports this folder,
-// so it isn't in the build. To open them again, add lazy routes in src/router/index.js with meta: { concept: true }
-// for ConceptsIndex.vue (/concepts) and editorial/, product/ and engineering/ (/concepts/<name>), hide LanguageToggle
-// on those routes in App.vue, and make scrollBehavior return { el: to.hash, top: <header height> } for their anchors.
+// Content shared by the design concepts of the Dec 2026 redesign. The Editorial one (editorial/) is the live site:
+// the router serves it at /, /story and /<project>. Product (product/) and Engineering (engineering/) are kept for
+// reference and not routed, so they aren't in the build; to open them again, add lazy routes for them in
+// src/router/index.js with meta: { concept: true }.
 // Every fact below is checked against the repos, the README files or the App Store listing; nothing is invented.
 import gradeIcon from './assets/grade-icon.webp'
 import gradePass from './assets/grade-pass.webp'
@@ -11,6 +11,7 @@ import gradeRecord from './assets/grade-record.webp'
 import tpcFilesLight from './assets/tpcloud-files-light.webp'
 import tpcFilesDark from './assets/tpcloud-files-dark.webp'
 import tpcListLight from './assets/tpcloud-list-light.webp'
+import tpcListDark from './assets/tpcloud-list-dark.webp'
 import tpcPhoneLight from './assets/tpcloud-files-phone-light.webp'
 import tpcPhoneDark from './assets/tpcloud-files-phone-dark.webp'
 import tphMapLight from './assets/tphome-map-light.webp'
@@ -20,7 +21,6 @@ import tphPlanDark from './assets/tphome-plan-dark.webp'
 
 // Image files with their intrinsic sizes, so the layout never jumps while they load.
 const phone = (src) => ({ src, w: 640, h: 1355 })
-const desk = (src) => ({ src, w: 1600, h: 1000 })
 const mobile = (src) => ({ src, w: 780, h: 1688 })
 
 export const media = {
@@ -32,25 +32,27 @@ export const media = {
     record: phone(gradeRecord),
   },
   tpcloud: {
-    filesLight: desk(tpcFilesLight),
-    filesDark: desk(tpcFilesDark),
-    listLight: { src: tpcListLight, w: 1400, h: 682 },
+    filesLight: { src: tpcFilesLight, w: 1600, h: 869 },
+    filesDark: { src: tpcFilesDark, w: 1600, h: 869 },
+    listLight: { src: tpcListLight, w: 1400, h: 704 },
+    listDark: { src: tpcListDark, w: 1400, h: 704 },
     phoneLight: mobile(tpcPhoneLight),
     phoneDark: mobile(tpcPhoneDark),
   },
   tphome: {
-    mapLight: desk(tphMapLight),
-    mapDark: desk(tphMapDark),
-    planLight: { src: tphPlanLight, w: 1200, h: 1031 },
-    planDark: { src: tphPlanDark, w: 1200, h: 1031 },
+    mapLight: { src: tphMapLight, w: 1600, h: 1166 },
+    mapDark: { src: tphMapDark, w: 1600, h: 1166 },
+    planLight: { src: tphPlanLight, w: 1200, h: 1071 },
+    planDark: { src: tphPlanDark, w: 1200, h: 1071 },
   },
 }
 
 export const links = {
   email: 'contact@migueltaibo.com',
   mailto: 'mailto:contact@migueltaibo.com',
-  // No CV file is published yet: until there is one, "CV" opens an email asking for it.
-  cv: 'mailto:contact@migueltaibo.com?subject=CV',
+  // Provisional one-page CV (Dec 2026), in public/cv/.
+  cv: '/cv/miguel-taibo-cv-en.pdf',
+  cvEs: '/cv/miguel-taibo-cv-es.pdf',
   github: 'https://github.com/mtaibo',
   linkedin: 'https://www.linkedin.com/in/migueltaibo/',
   appStore: 'https://apps.apple.com/es/app/grade/id6829423794',
@@ -68,14 +70,14 @@ export const concepts = [
 ]
 
 const en = {
-  nav: { work: 'Work', about: 'About', cv: 'CV', contact: 'Contact', menu: 'Menu', close: 'Close', lang: 'Leer en español', langShort: 'ES', skip: 'Skip to content' },
+  nav: { work: 'Work', about: 'About', cv: 'CV', contact: 'Contact', menu: 'Menu', close: 'Close', lang: 'Leer en español', langShort: 'ES', skip: 'Skip to content', toDark: 'Switch to dark theme', toLight: 'Switch to light theme', github: 'GitHub profile', elsewhere: 'Find me on' },
   name: 'Miguel Taibo',
   role: 'Software Engineering student',
   place: 'UDC · A Coruña',
   statement: 'I build products and the systems behind them.',
   statementParts: ['I build ', 'products', ' and the ', 'systems', ' behind them.'],
   intro: "I'm in my second year of Software Engineering at UDC, in A Coruña. I've shipped a native app to the App Store, I run my own cloud, and I wrote the firmware for the switches in my house.",
-  looking: 'Looking for a backend or infrastructure internship.',
+  looking: 'Looking for a job or an internship.',
   disciplines: {
     product: { name: 'Product Engineering', short: 'Product', proof: 'grade', body: 'Turning an idea into something people use: a finished interface, careful details, and the release itself.' },
     systems: { name: 'Systems & Infrastructure', short: 'Systems', proof: 'tpcloud', body: 'Backend, sign-in, storage, networking and deployment: the parts nobody sees, built to keep working.' },
@@ -92,12 +94,13 @@ const en = {
       role: 'Solo: design, engine, apps and release',
       line: 'What do you need on the final?',
       summary: 'An app that knows how each subject grades you and tells you what you need on the final.',
-      body: "University grading doesn't fit a generic planner: minimums you need to average in, parts that cap your grade, ordinary and extraordinary sittings. Grade models each syllabus as a tree and answers one question for every subject. I built it from nine real syllabi and released it in November 2026.",
+      body: "University grading doesn't fit a generic planner: minimums you need to average in, parts that cap your grade, ordinary and extraordinary sittings. Grade models each subject's grading rules as a tree and answers one question for every subject. I modelled nine real subjects first and released it in November 2026.",
       facts: ['Free on the App Store', 'iCloud sync between iPhone and Mac', 'Apple Watch app to add grades', 'No accounts, ads or tracking'],
       stack: ['Swift', 'SwiftUI', 'CloudKit', 'Swift Testing'],
       platforms: ['iOS', 'macOS', 'watchOS'],
       links: [
         { label: 'View on the App Store', href: links.appStore, primary: true },
+        { label: 'Read the case study', href: '/grade', internal: true },
         { label: 'Website', href: links.gradeSite },
         { label: 'Source', href: links.gradeRepo },
       ],
@@ -123,6 +126,15 @@ const en = {
       stack: ['Rust', 'Python', 'FastAPI', 'Caddy', 'Vue', 'SwiftUI'],
       platforms: ['Linux server', 'Web', 'iOS', 'macOS', 'Linux'],
       latency: { home: '16 ms', away: '180 ms', note: 'About 16 ms a request at home, against about 180 ms around the internet, measured from my Mac.' },
+      pathsTitle: 'One address, one sign-in, a path per module',
+      pathsNote: 'Every request goes through the gateway, which asks the auth service before letting it in.',
+      paths: [
+        { path: '/login', name: 'Sign-in', body: 'Passkeys on the web, password and TOTP in the apps.' },
+        { path: '/store', name: 'Files', body: 'Resumable uploads, share links and a PDF viewer.' },
+        { path: '/photos', name: 'Photos', body: 'The gallery the iPhone backs up to in the background.' },
+        { path: '/home', name: 'Home', body: "TPHome's panel, with the live floor plan." },
+        { path: '/brain', name: 'Brain', body: 'My notes, read and written by AIs through MCP.' },
+      ],
       modules: [
         { name: 'Gateway', body: 'Caddy routes each path and checks every request with auth.' },
         { name: 'Auth', body: 'Passkeys on the web, password and TOTP in the apps.' },
@@ -169,16 +181,16 @@ const en = {
   other: [
     { name: 'HackUDC 2026', body: 'Visual fashion search with a fine-tuned CLIP model and FAISS. Team project, one weekend.', meta: 'Python · PyTorch · FAISS', href: '/hackudc26' },
     { name: 'Dotfiles', body: 'One Nix flake that sets up my MacBook, my NixOS desktop and the Raspberry Pi.', meta: 'Nix · NixOS · nix-darwin', href: '/dotfiles' },
-    { name: 'My story', body: 'From LEGO and Scratch to my own cloud: how I got into programming.', meta: 'Since I was twelve', href: '/story' },
   ],
   approach: [
-    { title: 'Understand the system', body: 'Grade started from nine real syllabi before a single screen existed.' },
+    { title: 'Understand the system', body: 'Grade started from the grading rules of nine real subjects, before a single screen existed.' },
     { title: 'Design the parts', body: "TPCloud's modules stay independent and share one sign-in through the gateway." },
     { title: 'Integrate them', body: "TPHome's switch, broker, API and panel all agree on a two-byte protocol I designed." },
     { title: 'Ship something usable', body: 'Grade went through TestFlight to the App Store; TPCloud installs from one file.' },
   ],
   about: {
     heading: 'Self-taught since I was twelve.',
+    story: 'Read my story',
     body: [
       "I started with Python at twelve, then Linux, networking and the web. Today I study Software Engineering at UDC and spend the rest of my time building things I use every day.",
       'I like building every layer myself, from the interface people touch to the systems underneath, to understand how the whole thing works. Backend and systems architecture are where I am strongest.',
@@ -218,20 +230,20 @@ const en = {
     based: 'Based in',
     studying: 'Studying',
     seeking: 'Looking for',
-    seekingValue: 'Backend or infrastructure internship',
+    seekingValue: 'A job or an internship',
     email: 'Email',
   },
 }
 
 const es = {
-  nav: { work: 'Trabajo', about: 'Sobre mí', cv: 'CV', contact: 'Contacto', menu: 'Menú', close: 'Cerrar', lang: 'Read in English', langShort: 'EN', skip: 'Saltar al contenido' },
+  nav: { work: 'Trabajo', about: 'Sobre mí', cv: 'CV', contact: 'Contacto', menu: 'Menú', close: 'Cerrar', lang: 'Read in English', langShort: 'EN', skip: 'Saltar al contenido', toDark: 'Cambiar a tema oscuro', toLight: 'Cambiar a tema claro', github: 'Perfil de GitHub', elsewhere: 'También en' },
   name: 'Miguel Taibo',
   role: 'Estudiante de Ingeniería Informática',
   place: 'UDC · A Coruña',
   statement: 'Construyo productos y los sistemas que los sostienen.',
   statementParts: ['Construyo ', 'productos', ' y los ', 'sistemas', ' que los sostienen.'],
   intro: 'Estudio segundo de Ingeniería Informática en la UDC, en A Coruña. He publicado una app nativa en el App Store, tengo mi propia nube y escribí el firmware de los interruptores de mi casa.',
-  looking: 'Busco prácticas de backend o infraestructura.',
+  looking: 'Busco trabajo o prácticas.',
   disciplines: {
     product: { name: 'Ingeniería de producto', short: 'Producto', proof: 'grade', body: 'Convertir una idea en algo que la gente usa: una interfaz terminada, los detalles cuidados y la publicación.' },
     systems: { name: 'Sistemas e infraestructura', short: 'Sistemas', proof: 'tpcloud', body: 'Backend, inicio de sesión, almacenamiento, red y despliegue: lo que no se ve, hecho para seguir funcionando.' },
@@ -254,6 +266,7 @@ const es = {
       platforms: ['iOS', 'macOS', 'watchOS'],
       links: [
         { label: 'Ver en el App Store', href: links.appStore, primary: true },
+        { label: 'Leer el caso', href: '/grade', internal: true },
         { label: 'Web', href: links.gradeSite },
         { label: 'Código', href: links.gradeRepo },
       ],
@@ -279,6 +292,15 @@ const es = {
       stack: ['Rust', 'Python', 'FastAPI', 'Caddy', 'Vue', 'SwiftUI'],
       platforms: ['Servidor Linux', 'Web', 'iOS', 'macOS', 'Linux'],
       latency: { home: '16 ms', away: '180 ms', note: 'Unos 16 ms por petición en casa, frente a unos 180 ms dando la vuelta por internet, medido desde mi Mac.' },
+      pathsTitle: 'Una dirección, un inicio de sesión, una ruta por módulo',
+      pathsNote: 'Cada petición pasa por la pasarela, que pregunta al servicio de autenticación antes de dejarla entrar.',
+      paths: [
+        { path: '/login', name: 'Inicio de sesión', body: 'Passkeys en la web, contraseña y TOTP en las apps.' },
+        { path: '/store', name: 'Archivos', body: 'Subidas reanudables, enlaces para compartir y visor de PDF.' },
+        { path: '/photos', name: 'Fotos', body: 'La galería a la que el iPhone hace copia en segundo plano.' },
+        { path: '/home', name: 'Casa', body: 'El panel de TPHome, con el plano en vivo.' },
+        { path: '/brain', name: 'Brain', body: 'Mis notas, que las IAs leen y escriben por MCP.' },
+      ],
       modules: [
         { name: 'Pasarela', body: 'Caddy enruta cada ruta y valida cada petición con auth.' },
         { name: 'Auth', body: 'Passkeys en la web, contraseña y TOTP en las apps.' },
@@ -324,7 +346,6 @@ const es = {
   other: [
     { name: 'HackUDC 2026', body: 'Búsqueda visual de moda con un modelo CLIP ajustado y FAISS. En equipo, en un fin de semana.', meta: 'Python · PyTorch · FAISS', href: '/hackudc26' },
     { name: 'Dotfiles', body: 'Un flake de Nix que configura mi MacBook, mi escritorio NixOS y la Raspberry Pi.', meta: 'Nix · NixOS · nix-darwin', href: '/dotfiles' },
-    { name: 'Mi historia', body: 'Del LEGO y Scratch a mi propia nube: cómo empecé a programar.', meta: 'Desde los doce', href: '/story' },
   ],
   approach: [
     { title: 'Entender el sistema', body: 'Grade empezó con nueve guías docentes reales antes de que existiera una sola pantalla.' },
@@ -334,6 +355,7 @@ const es = {
   ],
   about: {
     heading: 'Autodidacta desde los doce.',
+    story: 'Leer mi historia',
     body: [
       'Empecé con Python a los doce, luego Linux, redes y la web. Hoy estudio Ingeniería Informática en la UDC y dedico el resto del tiempo a construir cosas que uso a diario.',
       'Me gusta construir cada capa yo mismo, de la interfaz que se toca a los sistemas que hay debajo, para entender cómo funciona el conjunto. El backend y la arquitectura de sistemas son mi fuerte.',
@@ -373,7 +395,7 @@ const es = {
     based: 'Desde',
     studying: 'Estudia',
     seeking: 'Busca',
-    seekingValue: 'Prácticas de backend o infraestructura',
+    seekingValue: 'Trabajo o prácticas',
     email: 'Correo',
   },
 }

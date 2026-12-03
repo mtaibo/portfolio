@@ -1,12 +1,12 @@
 // What every concept page needs: its own fonts, the page background (so iOS overscroll matches), quiet reveals on
 // entering the viewport, and the shared language with the rest of the site.
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import { useLanguage } from '../composables/useLanguage.js'
 import { conceptContent } from './data.js'
 import './concepts.css'
 
 function loadFonts(href) {
-  if (!href || document.querySelector(`link[data-concept-font="${href}"]`)) return
+  if (!href || document.querySelector(`link[data-concept-font="${href}"], link[href="${href}"]`)) return
   const link = document.createElement('link')
   link.rel = 'stylesheet'
   link.href = href
@@ -25,9 +25,17 @@ export function useConcept({ fonts = [], background = '#fff', root } = {}) {
   const html = document.documentElement
   const previous = { bg: html.style.backgroundColor, bodyBg: document.body.style.backgroundColor, lang: html.lang }
 
+  // The page background follows the concept (and its theme, when background is a function), so overscroll matches.
+  const paint = () => {
+    const bg = typeof background === 'function' ? background() : background
+    html.style.backgroundColor = bg
+    document.body.style.backgroundColor = bg
+  }
+  let stopPaint
+  if (typeof background === 'function') stopPaint = watchEffect(paint)
+
   onMounted(() => {
-    html.style.backgroundColor = background
-    document.body.style.backgroundColor = background
+    paint()
     html.classList.add('cx-active')
     html.lang = lang.value
 
@@ -56,6 +64,7 @@ export function useConcept({ fonts = [], background = '#fff', root } = {}) {
 
   onBeforeUnmount(() => {
     observer?.disconnect()
+    stopPaint?.()
     html.style.backgroundColor = previous.bg
     document.body.style.backgroundColor = previous.bodyBg
     html.classList.remove('cx-active')

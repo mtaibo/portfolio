@@ -1,22 +1,9 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #000000;
-  --color-bone: #edebe6;
-  --color-ash: #8c8a85;
-  --color-smoke: #3b3a37;
-  --color-hair: #1e1d1b;
-  --color-signal: #bfd0db;
-
-  --font-display: "Switzer", "Inter", -apple-system, "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", -apple-system, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
-
+/* The site's look lives in src/concepts/editorial/editorial.css; this is only the document around it.
+   index.html paints the theme's background before the app starts. */
 html {
-  background-color: var(--color-ink);
-  color: var(--color-bone);
-  font-family: var(--font-sans);
+  background-color: #f2efe7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -26,7 +13,6 @@ html, body {
 }
 
 body {
-  background-color: var(--color-ink);
   margin: 0;
   padding: 0;
 }
@@ -38,39 +24,6 @@ body {
 * {
   -ms-overflow-style: none;
   scrollbar-width: none;
-  user-select: none;
-}
-
-::selection {
-  background: var(--color-signal);
-  color: var(--color-ink);
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline: 1px solid var(--color-signal);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-.display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-
-/* Links that underline on hover instead of carrying an arrow. */
-.link {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size 0.4s ease, color 0.3s ease;
-  padding-bottom: 2px;
-}
-.link:hover {
-  background-size: 100% 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {

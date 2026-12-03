@@ -100,7 +100,7 @@
               <p class="pr-sec-lede">{{ p.grade.summary }}</p>
               <div class="pr-cta pr-cta-center">
                 <a :href="links.appStore" class="pr-btn pr-btn-light" target="_blank" rel="noopener noreferrer">{{ p.grade.links[0].label }}</a>
-                <a :href="links.gradeSite" class="pr-textlink" target="_blank" rel="noopener noreferrer">{{ p.grade.links[1].label }}</a>
+                <a :href="links.gradeSite" class="pr-textlink" target="_blank" rel="noopener noreferrer">{{ p.grade.links[2].label }}</a>
               </div>
             </header>
 
