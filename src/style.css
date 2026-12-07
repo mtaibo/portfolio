@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* The site's look lives in src/concepts/editorial/editorial.css; this is only the document around it.
+/* The site's look lives in src/site/site.css; this is only the document around it.
    index.html paints the theme's background before the app starts. */
 html {
-  background-color: #f2efe7;
+  background-color: #fafafa;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

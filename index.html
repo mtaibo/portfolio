@@ -4,29 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Software Engineering student at UDC. I build products and the systems behind them: Grade, TPCloud and TPHome." />
+    <meta name="description" content="Software Engineering student at UDC. I build the software I use every day: Grade, TPCloud and TPHome." />
     <meta property="og:title" content="Miguel Taibo" />
-    <meta property="og:description" content="Software Engineering student at UDC. I build products and the systems behind them." />
+    <meta property="og:description" content="Software Engineering student at UDC. Native apps, my own cloud and custom switch firmware." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.migueltaibo.com" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#f2efe7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)" />
-    <!-- Paint the chosen theme's background before the app starts, so a reload never flashes the wrong colour. -->
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <!-- Paint the chosen theme's background before Vue mounts, so reloads never flash the wrong colour. -->
     <script>
       (function () {
         var t
         try { t = localStorage.getItem('theme') } catch (e) {}
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         var d = document.documentElement
-        d.style.backgroundColor = t === 'dark' ? '#161513' : '#f2efe7'
+        d.style.backgroundColor = t === 'dark' ? '#0a0a0b' : '#fafafa'
         d.style.colorScheme = t
       })()
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
     <title>Miguel Taibo</title>
   </head>
   <body>
