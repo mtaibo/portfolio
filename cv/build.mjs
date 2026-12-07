@@ -77,6 +77,7 @@ const T = {
     ],
     languages: [
       ['Spanish', 'Native'],
+      ['Galician', 'Native'],
       ['English', 'B2 — Cambridge English: First, Grade C, 169/190 (June 2022)'],
     ],
   },
@@ -147,6 +148,7 @@ const T = {
     ],
     languages: [
       ['Español', 'Nativo'],
+      ['Gallego', 'Nativo'],
       ['Inglés', 'B2 — Cambridge English: First, Grade C, 169/190 (junio de 2022)'],
     ],
   },
