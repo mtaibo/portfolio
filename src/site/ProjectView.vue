@@ -8,6 +8,7 @@ const props = defineProps({ projectId: { type: String, required: true } })
 
 const root = ref(null)
 const footerRef = ref(null)
+const carouselRef = ref(null)
 const { t, lang, toggleLang, theme, toggleTheme, cvHref, themed } = useSiteShell(root)
 
 const p = computed(() => t.value.projects[props.projectId] ?? t.value.projects.grade)
@@ -17,19 +18,166 @@ const index = computed(() => projectOrder.indexOf(props.projectId))
 const prevId = computed(() => projectOrder[(index.value - 1 + projectOrder.length) % projectOrder.length])
 const nextId = computed(() => projectOrder[(index.value + 1) % projectOrder.length])
 const nameOf = (id) => t.value.projects[id]?.name ?? id
-const homeAnchor = computed(() => (['grade', 'tpcloud', 'tphome'].includes(props.projectId) ? `#${props.projectId}` : '#work'))
 
-const hasGallery = computed(() => ['grade', 'tpcloud', 'tphome'].includes(props.projectId))
+// Separated desktop and mobile gallery slides per project (100% real screenshots)
+const galleryByDevice = computed(() => {
+  const es = lang.value === 'es'
+  if (props.projectId === 'grade') {
+    return {
+      desktop: [],
+      mobile: p.value.gallery.map((g) => ({
+        key: g.key,
+        title: g.key === 'pass' ? (es ? 'Aprobar' : 'To pass')
+          : g.key === 'subjects' ? (es ? 'Asignaturas' : 'Subjects')
+          : g.key === 'grades' ? (es ? 'Notas' : 'Grades')
+          : g.key === 'guide' ? (es ? 'Guía' : 'Rules')
+          : g.key === 'dates' ? (es ? 'Fechas' : 'Dates')
+          : g.key === 'simulator' ? (es ? 'Simulador' : 'Simulator')
+          : (es ? 'Expediente' : 'Record'),
+        caption: g.caption,
+        img: siteMedia.grade[g.key],
+      })),
+    }
+  }
+  if (props.projectId === 'tpcloud') {
+    return {
+      desktop: [
+        {
+          key: 'store',
+          title: '/store',
+          caption: es
+            ? 'Explorador de archivos con carpetas, subidas reanudables y barra lateral.'
+            : 'File browser with folders, resumable uploads and sidebar navigation.',
+          img: themed(siteMedia.tpcloud.filesLight, siteMedia.tpcloud.filesDark),
+        },
+        {
+          key: 'login',
+          title: '/login',
+          caption: es
+            ? 'Inicio de sesión único con passkey, correo o código QR desde el iPhone.'
+            : 'Single sign-in with passkey, email or a QR code scanned from iPhone.',
+          img: themed(siteMedia.tpcloud.loginLight, siteMedia.tpcloud.loginDark),
+        },
+        {
+          key: 'home',
+          title: '/home',
+          caption: es
+            ? 'El panel de casa servido como un módulo más tras la misma pasarela y el mismo login.'
+            : 'The home panel served as another module behind the same gateway and sign-in.',
+          img: themed(siteMedia.tphome.mapLight, siteMedia.tphome.mapDark),
+        },
+      ],
+      mobile: [
+        {
+          key: 'store-mobile',
+          title: '/store',
+          caption: es ? 'Archivos y carpetas desde el móvil.' : 'Files and folders on mobile.',
+          img: themed(siteMedia.tpcloud.phoneLight, siteMedia.tpcloud.phoneDark),
+        },
+        {
+          key: 'home-mobile',
+          title: '/home',
+          caption: es ? 'Pestaña Casa dentro de la app de TPCloud.' : 'Home tab inside the TPCloud app.',
+          img: themed(siteMedia.tphome.phoneLight, siteMedia.tphome.phoneDark),
+        },
+      ],
+    }
+  }
+  if (props.projectId === 'tphome') {
+    return {
+      desktop: [
+        {
+          key: 'panel',
+          title: es ? 'Panel completo' : 'Full panel',
+          caption: es
+            ? 'Integrado en TPCloud con barra lateral, luces activas y estado de las persianas.'
+            : 'Integrated inside TPCloud with sidebar navigation, active lights and blind states.',
+          img: themed(siteMedia.tphome.mapLight, siteMedia.tphome.mapDark),
+        },
+        {
+          key: 'plan',
+          title: es ? 'Plano interactivo' : 'Interactive floor plan',
+          caption: es
+            ? 'Plano SVG en vivo sobre WebSocket: luces en amarillo y persianas en cada ventana.'
+            : 'Live SVG floor plan over WebSocket: lights in yellow and blinds on each window.',
+          img: themed(siteMedia.tphome.planLight, siteMedia.tphome.planDark),
+        },
+      ],
+      mobile: [
+        {
+          key: 'blinds-mobile',
+          title: es ? 'Persianas en móvil' : 'Blinds on mobile',
+          caption: es
+            ? 'Control individual por habitación con posición actual y botones directos.'
+            : 'Per-room control with live blind position and direct buttons.',
+          img: themed(siteMedia.tphome.phoneLight, siteMedia.tphome.phoneDark),
+        },
+      ],
+    }
+  }
+  return { desktop: [], mobile: [] }
+})
 
-// Re-reveal elements cleanly when moving directly between project pages
-watch(
-  () => props.projectId,
-  () => nextTick(() => {
-    root.value?.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('cx-in'))
-  }),
+const hasDesktop = computed(() => galleryByDevice.value.desktop.length > 0)
+const hasMobile = computed(() => galleryByDevice.value.mobile.length > 0)
+const hasGallery = computed(() => hasDesktop.value || hasMobile.value)
+
+const deviceMode = ref('desktop')
+const activeSlides = computed(() =>
+  deviceMode.value === 'mobile' ? galleryByDevice.value.mobile : galleryByDevice.value.desktop,
 )
 
-// Symmetric header border & quick links hiding when footer enters view
+// Keep deviceMode valid when navigating between projects
+watch(
+  () => props.projectId,
+  () => {
+    deviceMode.value = hasDesktop.value ? 'desktop' : 'mobile'
+    nextTick(() => {
+      if (carouselRef.value) carouselRef.value.scrollLeft = 0
+      root.value?.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('cx-in'))
+    })
+  },
+  { immediate: true },
+)
+
+watch(deviceMode, () => {
+  nextTick(() => {
+    if (carouselRef.value) carouselRef.value.scrollTo({ left: 0, behavior: 'auto' })
+  })
+})
+
+// Pointer drag-to-scroll for the gallery carousel
+const dragging = ref(false)
+let dragStartX = 0
+let dragStartScroll = 0
+
+function onDragStart(e) {
+  if (e.pointerType === 'touch') return // let native touch swipe handle mobile smoothly
+  const el = carouselRef.value
+  if (!el) return
+  dragging.value = true
+  dragStartX = e.clientX
+  dragStartScroll = el.scrollLeft
+  el.setPointerCapture?.(e.pointerId)
+}
+function onDragMove(e) {
+  if (!dragging.value || !carouselRef.value) return
+  const dx = e.clientX - dragStartX
+  carouselRef.value.scrollLeft = dragStartScroll - dx
+}
+function onDragEnd(e) {
+  if (!dragging.value) return
+  dragging.value = false
+  carouselRef.value?.releasePointerCapture?.(e.pointerId)
+}
+function stepCarousel(dir) {
+  const el = carouselRef.value
+  if (!el) return
+  const step = deviceMode.value === 'desktop' ? el.clientWidth * 0.78 : 300
+  el.scrollBy({ left: dir * step, behavior: 'smooth' })
+}
+
+// Symmetric header border & quick links hiding ONLY once we enter the final closing zone
 const scrolled = ref(false)
 const footerVisible = ref(false)
 const showTopbarLinks = computed(() => !footerVisible.value)
@@ -81,15 +229,8 @@ onBeforeUnmount(() => {
     <main id="sw-case-main" class="sw-wrap">
       <!-- Project Hero & Specs -->
       <section class="pr-hero">
-        <nav class="pr-crumbs sw-mono" aria-label="Breadcrumb" data-reveal>
-          <router-link :to="{ path: '/', hash: homeAnchor }">{{ L.back }}</router-link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ p.name }}</span>
-        </nav>
-
         <div class="pr-hero-grid">
           <div data-reveal style="--cx-delay: 0.04s">
-            <p class="pr-disc">{{ p.discipline }}</p>
             <h1 class="pr-title">
               <img v-if="projectId === 'grade'" :src="siteMedia.grade.icon.src" width="54" height="54" alt="" class="pr-icon" />
               {{ p.name }}
@@ -247,80 +388,142 @@ onBeforeUnmount(() => {
         </section>
       </article>
 
-      <!-- Gallery -->
+      <!-- Full-Viewport Draggable Gallery Zone with Desktop / Mobile Selector -->
       <template v-if="hasGallery">
         <div class="sw-divider" aria-hidden="true" />
-        <section class="pr-gallery" data-reveal>
+        <section class="pr-gallery-zone" data-reveal>
           <div class="pr-gal-head">
-            <h2 class="sw-h2-sm">{{ L.gallery }}</h2>
-            <span class="sw-mono sw-muted">{{ projectId === 'grade' ? L.store : L.demo }}</span>
+            <div>
+              <h2 class="sw-h2-sm">{{ L.gallery }}</h2>
+              <p class="pr-gal-sub sw-mono">{{ projectId === 'grade' ? L.store : L.demo }}</p>
+            </div>
+
+            <div class="pr-gal-controls">
+              <!-- Desktop / Mobile selector when project has both -->
+              <div v-if="hasDesktop && hasMobile" class="pr-device-seg" role="tablist" aria-label="Device view">
+                <button
+                  type="button"
+                  role="tab"
+                  :aria-selected="deviceMode === 'desktop'"
+                  :class="{ active: deviceMode === 'desktop' }"
+                  @click="deviceMode = 'desktop'"
+                >
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.4" />
+                    <path d="M5.5 13.5h5M8 11.25v2.25" stroke-linecap="round" />
+                  </svg>
+                  <span>{{ L.desktop }}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  :aria-selected="deviceMode === 'mobile'"
+                  :class="{ active: deviceMode === 'mobile' }"
+                  @click="deviceMode = 'mobile'"
+                >
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.6" />
+                    <path d="M7.25 11.75h1.5" stroke-linecap="round" />
+                  </svg>
+                  <span>{{ L.mobile }}</span>
+                </button>
+              </div>
+              <span v-else class="sw-mono sw-muted">iPhone</span>
+
+              <div v-if="activeSlides.length > 1" class="pr-gal-arrows">
+                <button type="button" class="pr-arrow-btn" :aria-label="L.prevSlide" @click="stepCarousel(-1)">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 3.5 5.5 8 10 12.5" />
+                  </svg>
+                </button>
+                <button type="button" class="pr-arrow-btn" :aria-label="L.nextSlide" @click="stepCarousel(1)">
+                  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 3.5 10.5 8 6 12.5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div v-if="projectId === 'grade'" class="pr-strip" tabindex="0">
-            <figure v-for="g in p.gallery" :key="g.key" class="pr-strip-fig">
-              <div class="pr-strip-phone">
-                <img :src="siteMedia.grade[g.key].src" width="640" height="1355" :alt="`Grade — ${g.caption}`" loading="lazy" decoding="async" />
+          <div
+            ref="carouselRef"
+            class="pr-carousel"
+            :class="[`is-${deviceMode}`, { dragging }]"
+            tabindex="0"
+            @pointerdown="onDragStart"
+            @pointermove="onDragMove"
+            @pointerup="onDragEnd"
+            @pointercancel="onDragEnd"
+          >
+            <figure v-for="slide in activeSlides" :key="`${deviceMode}-${slide.key}`" class="pr-slide">
+              <div v-if="deviceMode === 'desktop'" class="pr-slide-desktop">
+                <div class="pr-browser-bar">
+                  <span class="pr-dots" aria-hidden="true"><i /><i /><i /></span>
+                  <span class="sw-mono pr-url">{{ slide.title }}</span>
+                </div>
+                <div class="pr-browser-body">
+                  <img
+                    :src="slide.img.src"
+                    :width="slide.img.w"
+                    :height="slide.img.h"
+                    :alt="`${p.name} — ${slide.title}`"
+                    draggable="false"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </div>
-              <figcaption>{{ g.caption }}</figcaption>
+
+              <div v-else class="pr-slide-phone">
+                <img
+                  :src="slide.img.src"
+                  :width="slide.img.w"
+                  :height="slide.img.h"
+                  :alt="`${p.name} — ${slide.title}`"
+                  draggable="false"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <figcaption class="pr-slide-cap">
+                <strong>{{ slide.title }}</strong>
+                <span>{{ slide.caption }}</span>
+              </figcaption>
             </figure>
           </div>
 
-          <div v-else-if="projectId === 'tpcloud'" class="pr-duo">
-            <figure class="pr-duo-wide">
-              <div class="pr-browser-body pr-duo-box">
-                <img :src="themed(siteMedia.tpcloud.loginLight, siteMedia.tpcloud.loginDark).src" width="1600" height="900" alt="TPCloud sign-in with passkey and QR" loading="lazy" decoding="async" />
-              </div>
-              <figcaption>{{ lang === 'es' ? 'Inicio de sesión con passkey, correo o QR desde el iPhone.' : 'Sign-in with passkey, email, or a QR code from iPhone.' }}</figcaption>
-            </figure>
-            <figure class="pr-duo-phone">
-              <div class="pr-mobile-shell">
-                <img :src="themed(siteMedia.tpcloud.phoneLight, siteMedia.tpcloud.phoneDark).src" width="780" height="1688" alt="TPCloud Files on mobile" loading="lazy" decoding="async" />
-              </div>
-              <figcaption>{{ lang === 'es' ? 'Archivos en el móvil.' : 'Files on mobile.' }}</figcaption>
-            </figure>
-          </div>
-
-          <div v-else-if="projectId === 'tphome'" class="pr-duo">
-            <figure class="pr-duo-wide">
-              <div class="pr-browser-body pr-duo-box">
-                <img :src="themed(siteMedia.tphome.planLight, siteMedia.tphome.planDark).src" width="1200" height="1071" alt="TPHome floor plan" loading="lazy" decoding="async" />
-              </div>
-              <figcaption>{{ lang === 'es' ? 'El plano interactivo: luces encendidas y posición de cada persiana.' : 'The interactive floor plan: active lights and each blind’s position.' }}</figcaption>
-            </figure>
-            <figure class="pr-duo-phone">
-              <div class="pr-mobile-shell">
-                <img :src="themed(siteMedia.tphome.phoneLight, siteMedia.tphome.phoneDark).src" width="780" height="1688" alt="TPHome blinds on mobile" loading="lazy" decoding="async" />
-              </div>
-              <figcaption>{{ lang === 'es' ? 'Control de persianas en el móvil.' : 'Blind controls on mobile.' }}</figcaption>
-            </figure>
-          </div>
+          <p v-if="activeSlides.length > 1" class="pr-drag-hint sw-mono">
+            {{ L.dragHint }} · {{ activeSlides.length }}
+          </p>
         </section>
       </template>
 
       <div class="sw-divider" aria-hidden="true" />
 
-      <!-- Previous / Next navigation -->
-      <nav class="pr-next" :aria-label="L.next">
-        <router-link :to="`/${prevId}`" class="pr-next-item">
-          <span class="sw-mono sw-muted">{{ L.previous }}</span>
-          <strong>{{ nameOf(prevId) }}</strong>
-        </router-link>
-        <router-link :to="{ path: '/', hash: '#work' }" class="sw-link pr-next-all">{{ L.all }}</router-link>
-        <router-link :to="`/${nextId}`" class="pr-next-item pr-next-right">
-          <span class="sw-mono sw-muted">{{ L.next }}</span>
-          <strong>{{ nameOf(nextId) }}</strong>
-        </router-link>
-      </nav>
-    </main>
+      <!-- Full-Viewport Final Zone: ONLY Project Switcher + Footer (clean topbar handoff) -->
+      <section class="pr-closing-zone">
+        <nav class="pr-next" :aria-label="L.next" data-reveal>
+          <router-link :to="`/${prevId}`" class="pr-next-item">
+            <span class="sw-mono sw-muted">{{ L.previous }}</span>
+            <strong>{{ nameOf(prevId) }}</strong>
+          </router-link>
+          <router-link :to="{ path: '/', hash: '#work' }" class="sw-link pr-next-all">{{ L.all }}</router-link>
+          <router-link :to="`/${nextId}`" class="pr-next-item pr-next-right">
+            <span class="sw-mono sw-muted">{{ L.next }}</span>
+            <strong>{{ nameOf(nextId) }}</strong>
+          </router-link>
+        </nav>
 
-    <SiteFooter
-      ref="footerRef"
-      :looking="t.home.looking"
-      :location="t.location"
-      :cv-label="t.nav.cv"
-      :cv-href="cvHref"
-      standalone
-    />
+        <SiteFooter
+          ref="footerRef"
+          :looking="t.home.looking"
+          :location="t.location"
+          :cv-label="t.nav.cvLong"
+          :cv-href="cvHref"
+        />
+      </section>
+    </main>
   </div>
 </template>
 
@@ -335,11 +538,7 @@ onBeforeUnmount(() => {
   color: var(--fg-3);
   margin-bottom: 28px;
 }
-.pr-crumbs a {
-  color: var(--fg-2);
-  text-decoration: none;
-  transition: color 0.18s ease;
-}
+.pr-crumbs a { color: var(--fg-2); text-decoration: none; transition: color 0.18s ease; }
 .pr-crumbs a:hover { color: var(--fg); }
 
 .pr-hero-grid {
@@ -369,18 +568,10 @@ onBeforeUnmount(() => {
   margin: 0 0 14px;
   line-height: 1.3;
 }
-.pr-summary {
-  margin: 0 0 24px;
-  color: var(--fg-2);
-  font-size: 16px;
-  max-width: 56ch;
-}
+.pr-summary { margin: 0 0 24px; color: var(--fg-2); font-size: 16px; max-width: 56ch; }
 .pr-links { display: flex; flex-wrap: wrap; gap: 20px; }
 
-.pr-specs dl {
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
+.pr-specs dl { margin: 0; border-top: 1px solid var(--line); }
 .pr-specs dl > div {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr);
@@ -489,21 +680,10 @@ onBeforeUnmount(() => {
   letter-spacing: -0.02em;
   margin: 0;
 }
-.pr-para {
-  margin: 0 0 18px;
-  font-size: 16px;
-  line-height: 1.68;
-  color: var(--fg-2);
-  max-width: 62ch;
-}
+.pr-para { margin: 0 0 18px; font-size: 16px; line-height: 1.68; color: var(--fg-2); max-width: 62ch; }
 .pr-para:last-child { margin-bottom: 0; }
 
-.pr-features {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
+.pr-features { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .pr-features li {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
@@ -515,10 +695,7 @@ onBeforeUnmount(() => {
 }
 .pr-feat-n { color: var(--fg-3); padding-top: 2px; }
 
-.pr-routes {
-  margin: 28px 0 0;
-  border-top: 1px solid var(--line);
-}
+.pr-routes { margin: 28px 0 0; border-top: 1px solid var(--line); }
 .pr-routes > div {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
@@ -559,89 +736,226 @@ onBeforeUnmount(() => {
 .pr-mod-head strong { font-family: var(--display); font-size: 17px; font-weight: 600; }
 .pr-mod-row p { margin: 0; color: var(--fg-2); font-size: 14.5px; }
 
-/* Gallery */
+/* Full-Viewport Draggable Gallery Zone */
+.pr-gallery-zone {
+  min-height: calc(100svh - 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(48px, 7vh, 88px) 0;
+  box-sizing: border-box;
+}
 .pr-gal-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
   margin-bottom: 28px;
 }
-.pr-strip {
-  display: flex;
-  gap: 22px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 6px 2px 16px;
+.pr-gal-sub {
+  margin: 6px 0 0;
+  color: var(--fg-3);
+  font-size: 12.5px;
 }
-.pr-strip-fig {
-  flex: 0 0 230px;
+.pr-gal-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pr-device-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  gap: 2px;
+}
+.pr-device-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.pr-device-seg button:hover {
+  color: var(--fg);
+}
+.pr-device-seg button.active {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.sw[data-theme='dark'] .pr-device-seg button.active {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.pr-gal-arrows {
+  display: inline-flex;
+  gap: 6px;
+}
+.pr-arrow-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.pr-arrow-btn:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+
+/* Carousel Track */
+.pr-carousel {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 6px 2px 14px;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pr-carousel.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.pr-slide {
   margin: 0;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  scroll-snap-align: start;
 }
-.pr-strip-phone {
+.pr-carousel.is-desktop .pr-slide {
+  flex: 0 0 min(78%, 780px);
+}
+.pr-carousel.is-mobile .pr-slide {
+  flex: 0 0 250px;
+}
+
+.pr-slide-desktop {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  transition: border-color 0.22s ease;
+}
+.pr-slide:hover .pr-slide-desktop {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.pr-slide-phone {
   border-radius: 26px;
   overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.22s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.sw[data-theme='dark'] .pr-strip-phone { border-color: rgba(255, 255, 255, 0.11); }
-.pr-strip-phone img { width: 100%; display: block; }
-.pr-strip-fig figcaption { font-size: 13.5px; color: var(--fg-2); line-height: 1.45; }
+.sw[data-theme='dark'] .pr-slide-phone {
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+}
+.pr-slide:hover .pr-slide-phone {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  transform: translateY(-4px);
+}
+.pr-slide-phone img {
+  width: 100%;
+  display: block;
+}
 
-.pr-duo {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.72fr);
-  gap: 28px;
-  align-items: start;
+.pr-slide-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.pr-duo figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.pr-duo figcaption { font-size: 14px; color: var(--fg-2); }
-.pr-duo-box { border-radius: 14px; border: 1px solid var(--line); }
-.pr-mobile-shell {
-  max-width: 245px;
-  margin: 0 auto;
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+.pr-slide-cap strong {
+  font-family: var(--display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--fg);
 }
-.pr-mobile-shell img { width: 100%; display: block; }
+.pr-slide-cap span {
+  font-size: 13.5px;
+  color: var(--fg-2);
+  line-height: 1.45;
+  max-width: 56ch;
+}
+.pr-drag-hint {
+  margin: 10px 0 0;
+  color: var(--fg-3);
+  font-size: 12px;
+}
 
-/* Prev / Next */
+/* Full-Viewport Final Zone: ONLY Project Switcher + Footer */
+.pr-closing-zone {
+  min-height: calc(100svh - 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: clamp(48px, 7vh, 80px);
+  box-sizing: border-box;
+}
 .pr-next {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 20px;
-  padding-bottom: clamp(48px, 7vh, 80px);
+  align-content: center;
+  gap: 24px;
+  padding: clamp(48px, 8vh, 96px) 0;
 }
 .pr-next-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   text-decoration: none;
   color: var(--fg);
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pr-next-item:hover { opacity: 0.75; }
-.pr-next-item strong { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.pr-next-item:hover {
+  opacity: 0.8;
+  transform: translateX(-3px);
+}
+.pr-next-right:hover {
+  transform: translateX(3px);
+}
+.pr-next-item strong {
+  font-family: var(--display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
 .pr-next-right { text-align: right; align-items: flex-end; }
 .pr-next-all { justify-self: center; }
 
 @media (max-width: 900px) {
   .pr-hero-grid,
-  .pr-sec,
-  .pr-duo { grid-template-columns: 1fr; }
+  .pr-sec { grid-template-columns: 1fr; }
   .pr-sec-h { position: static; }
   .pr-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pr-routes > div { grid-template-columns: 1fr; gap: 6px; }
   .pr-phones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .pr-phone-fig.is-center { transform: none; }
+  .pr-gallery-zone,
+  .pr-closing-zone { min-height: auto; }
+  .pr-carousel.is-desktop .pr-slide { flex: 0 0 88%; }
 }
 @media (max-width: 600px) {
   .pr-flow { grid-template-columns: 1fr; }

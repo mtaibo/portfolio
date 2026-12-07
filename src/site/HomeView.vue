@@ -142,7 +142,7 @@ const tphProgress = computed(() => `${(tphIdx.value / (t.value.projects.tphome.s
                 <path d="M9.5 1.75H4.25A1.25 1.25 0 0 0 3 3v10a1.25 1.25 0 0 0 1.25 1.25h7.5A1.25 1.25 0 0 0 13 13V5.25L9.5 1.75Z" />
                 <path d="M9.25 1.75v3.5h3.5M5.5 8.5h5M5.5 11h3.5" />
               </svg>
-              <span>{{ t.nav.cv }}</span>
+              <span>{{ t.nav.cvLong }}</span>
             </a>
             <a :href="links.mailto" class="sw-link-icon">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -271,7 +271,7 @@ const tphProgress = computed(() => `${(tphIdx.value / (t.value.projects.tphome.s
 
             <div class="sw-rail" data-reveal>
               <h2 class="sw-h2">{{ t.projects.tpcloud.name }}</h2>
-              <p class="sw-sub">{{ t.projects.tpcloud.discipline }} · {{ t.projects.tpcloud.status }}</p>
+              <p class="sw-sub">{{ t.projects.tpcloud.status }}</p>
               <p class="sw-stand">{{ t.projects.tpcloud.line }}</p>
               <p class="sw-body">{{ t.projects.tpcloud.body }}</p>
               <p class="sw-mono sw-stack">{{ t.projects.tpcloud.stack.join(' · ') }}</p>
@@ -292,7 +292,7 @@ const tphProgress = computed(() => `${(tphIdx.value / (t.value.projects.tphome.s
           <div class="sw-rail-grid">
             <div class="sw-rail" data-reveal>
               <h2 class="sw-h2">{{ t.projects.tphome.name }}</h2>
-              <p class="sw-sub">{{ t.projects.tphome.discipline }} · {{ t.projects.tphome.status }}</p>
+              <p class="sw-sub">{{ t.projects.tphome.status }}</p>
               <p class="sw-stand">{{ t.projects.tphome.line }}</p>
               <p class="sw-body">{{ t.projects.tphome.body }}</p>
               <p class="sw-mono sw-stack">{{ t.projects.tphome.stack.join(' · ') }}</p>
@@ -384,7 +384,7 @@ const tphProgress = computed(() => `${(tphIdx.value / (t.value.projects.tphome.s
           ref="footerRef"
           :looking="t.home.looking"
           :location="t.location"
-          :cv-label="t.nav.cv"
+          :cv-label="t.nav.cvLong"
           :cv-href="cvHref"
           data-reveal
           style="--cx-delay: 0.12s"
